@@ -1,0 +1,62 @@
+name: Publikacja gry na GitHub Pages
+
+# Buduje grę ze źródeł i publikuje ją pod adresem GitHub Pages.
+#
+# DLACZEGO BUILD W CI, A NIE GOTOWY `dist/` W REPOZYTORIUM
+# Wynik builda trzymany w repo prędzej czy później rozjeżdża się ze źródłami:
+# ktoś poprawia kod, zapomina przebudować i opublikowana gra cicho zostaje
+# w tyle. Tutaj jedynym źródłem prawdy jest katalog `src/`, a to, co widzą
+# dzieci, powstaje z niego przy każdym pushu.
+
+on:
+  push:
+    branches: [main]
+  # Pozwala wypchnąć publikację ręcznie z zakładki Actions, bez zmiany w kodzie.
+  workflow_dispatch:
+
+# Uprawnienia potrzebne akcji publikującej. Zakres minimalny: odczyt kodu
+# i prawo do wystawienia strony.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Jedna publikacja naraz. Przy dwóch pushach pod rząd nowsza wygrywa, ale
+# trwającej nie przerywamy — przerwana publikacja zostawia stronę w połowie.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  budowanie:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # `npm ci` zamiast `npm install`: instaluje dokładnie te wersje, które są
+      # w package-lock.json. Build publikowany dzieciom nie może różnić się od
+      # tego, który został sprawdzony lokalnie.
+      - run: npm ci
+
+      - run: npm run build
+
+      # Karta podglądu linku (WhatsApp, Messenger) — plik leży w `public/`,
+      # więc trafia do `dist/` razem z nagraniami.
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  publikacja:
+    needs: budowanie
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

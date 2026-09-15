@@ -1,0 +1,15 @@
+# Zależności — odtwarzane z package-lock.json
+node_modules/
+
+# Wyniki builda. NIE trzymamy ich w repozytorium: stronę buduje GitHub Actions
+# przy każdym pushu (.github/workflows/deploy.yml), więc plik w repo mógłby się
+# rozjechać ze źródłami i nikt by tego nie zauważył.
+dist/
+dist-single/
+
+# Zrzuty ekranu z testów
+shots/
+
+# Śmieci systemowe
+.DS_Store
+Thumbs.db
