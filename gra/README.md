@@ -1,6 +1,6 @@
 # Wiewiórka Julia • Myjemy ząbki!
 
-Otwórz **index.html** dwuklikiem w aktualnym Chrome lub Edge. Przenoś cały katalog `wersja-codex`, razem z podkatalogiem `voice`. Gra używa klasycznych skryptów i względnych ścieżek do MP3. Nie wymaga instalacji, serwera, konta ani internetu.
+Otwórz **index.html** dwuklikiem w aktualnym Chrome lub Edge. Przenoś cały katalog `gra`, razem z podkatalogiem `voice`. Gra używa klasycznych skryptów i względnych ścieżek do MP3. Nie wymaga instalacji, serwera, konta ani internetu.
 
 ## Jak zagrać
 
@@ -26,7 +26,7 @@ To zabawa do wspólnego ćwiczenia z dzieckiem. Nie ocenia stanu zębów dziecka
 - Na ekranie jest najwyżej jeden aktywny przyrząd. Automat pokazuje ruch, gdy dziecko nie dotyka ekranu. Po kilku sekundach bez postępu zwiększa tolerancję trafienia. Po dłuższej przerwie wraca podpowiedź głosowa. Wskaźniki reagują na pracę. Sam upływ czasu nie kończy żadnego zadania.
 - Czas szczotkowania liczy się podczas ruchu przy właściwym zębie. Każda z 40 powierzchni potrzebuje 3 s pracy, czyli razem około dwóch minut, do których dochodzą inne czynności, głos i przerwy. Długie poziome szorowanie działa wolniej. Wskazówki dotyczą kółek i ruchu od dziąsła. Gra nie mierzy nacisku.
 - Ruchomy przykład, mruganie i rozpryski można ograniczyć systemowym ustawieniem `prefers-reduced-motion`. Pozostają strzałki i reakcja na gest. Gra obsługuje pion i poziom bez wymuszania obrotu urządzenia.
-- Głos pochodzi z 30 dostarczonych MP3. Dymki opracowano według `docs/skrypt-lektorski.md` z oryginału. Nowa kwestia `spitFoam` czeka na nagranie w [DO-NAGRANIA.md](DO-NAGRANIA.md). Do tego czasu dziecko widzi dymek i rączkę wskazującą pianę. Brak pliku nie blokuje nagrody. Nagrania instrukcji i potwierdzeń mają pierwszeństwo przed podpowiedziami. Nie wszystkie kwestie muszą paść w jednej grze. Przy braku dźwięku pozostają ilustracja i napisy. Brak syntezy mowy i pobierania danych.
+- Głos pochodzi z 30 dostarczonych MP3. Dymki opracowano według skryptu lektorskiego poprzedniej wersji (`docs/archiwum-wersja-claude/skrypt-lektorski.md`). Nowa kwestia `spitFoam` czeka na nagranie w [DO-NAGRANIA.md](DO-NAGRANIA.md). Do tego czasu dziecko widzi dymek i rączkę wskazującą pianę. Brak pliku nie blokuje nagrody. Nagrania instrukcji i potwierdzeń mają pierwszeństwo przed podpowiedziami. Nie wszystkie kwestie muszą paść w jednej grze. Przy braku dźwięku pozostają ilustracja i napisy. Brak syntezy mowy i pobierania danych.
 - Ukrycie karty włącza pauzę. Zapis obejmuje wyłącznie liczbę ukończonych rund i wyciszenie w `localStorage` pod kluczami `julia.forest.rounds` i `julia.forest.quiet`. Jeśli przeglądarka zablokuje zapis lokalnego pliku, album działa do zamknięcia lub odświeżenia strony. Inna ścieżka pliku lub profil przeglądarki mogą mieć oddzielny zapis.
 
 ## Kod i weryfikacja
@@ -40,7 +40,7 @@ To zabawa do wspólnego ćwiczenia z dzieckiem. Nie ocenia stanu zębów dziecka
 | `app.js` | Sterowanie, pauza, główna pętla i zapis |
 | `voice/` | Lokalne kopie plików MP3 |
 
-W katalogu `wersja-codex` uruchom polecenia w Node.js. Nie ma kroku budowania ani zależności npm.
+W katalogu `gra` uruchom polecenia w Node.js. Nie ma kroku budowania ani zależności npm.
 
 ```sh
 node tests/game.test.js
