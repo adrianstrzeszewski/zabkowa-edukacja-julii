@@ -46,8 +46,8 @@ jeśli któryś nie przejdzie, opublikowana gra się nie zmienia. Ręczne
 wypchnięcie publikacji: zakładka **Actions** → *Publikacja gry na GitHub Pages*
 → **Run workflow**.
 
-Poprzednia wersja gry (TypeScript + Vite) jest zachowana pod tagiem
-`wersja-claude-2026-09`, a jej dokumentacja w `docs/archiwum-wersja-claude/`.
+Poprzednia wersja gry (TypeScript + Vite) jest zachowana w gałęzi
+`archiwum-wersja-claude`, a jej dokumentacja w `docs/archiwum-wersja-claude/`.
 
 ---
 
