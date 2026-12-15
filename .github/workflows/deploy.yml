@@ -1,12 +1,8 @@
 name: Publikacja gry na GitHub Pages
 
-# Buduje grę ze źródeł i publikuje ją pod adresem GitHub Pages.
-#
-# DLACZEGO BUILD W CI, A NIE GOTOWY `dist/` W REPOZYTORIUM
-# Wynik builda trzymany w repo prędzej czy później rozjeżdża się ze źródłami:
-# ktoś poprawia kod, zapomina przebudować i opublikowana gra cicho zostaje
-# w tyle. Tutaj jedynym źródłem prawdy jest katalog `src/`, a to, co widzą
-# dzieci, powstaje z niego przy każdym pushu.
+# Gra jest statyczna (HTML + klasyczne skrypty, bez zależności i bez builda):
+# folder `gra/` jest jednocześnie źródłem i tym, co widzą dzieci.
+# Przed publikacją CI uruchamia testy gry — przy błędzie strona się nie zmienia.
 
 on:
   push:
@@ -14,15 +10,12 @@ on:
   # Pozwala wypchnąć publikację ręcznie z zakładki Actions, bez zmiany w kodzie.
   workflow_dispatch:
 
-# Uprawnienia potrzebne akcji publikującej. Zakres minimalny: odczyt kodu
-# i prawo do wystawienia strony.
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# Jedna publikacja naraz. Przy dwóch pushach pod rząd nowsza wygrywa, ale
-# trwającej nie przerywamy — przerwana publikacja zostawia stronę w połowie.
+# Jedna publikacja naraz; trwającej nie przerywamy.
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -36,20 +29,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
-      # `npm ci` zamiast `npm install`: instaluje dokładnie te wersje, które są
-      # w package-lock.json. Build publikowany dzieciom nie może różnić się od
-      # tego, który został sprawdzony lokalnie.
-      - run: npm ci
+      - name: Testy gry (logika, pełna runda, interfejs, nagrania)
+        working-directory: gra
+        run: |
+          node tests/game.test.js
+          node tests/round.js
+          node tests/ui.js
+          node tests/voice.js
 
-      - run: npm run build
+      # Do publikacji trafia tylko to, co potrzebne do gry (bez testów i dokumentacji).
+      - name: Przygotowanie strony
+        run: |
+          mkdir -p site
+          cp gra/index.html gra/*.js gra/style.css gra/podglad.png site/
+          cp -r gra/voice site/
 
-      # Karta podglądu linku (WhatsApp, Messenger) — plik leży w `public/`,
-      # więc trafia do `dist/` razem z nagraniami.
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: site
 
   publikacja:
     needs: budowanie

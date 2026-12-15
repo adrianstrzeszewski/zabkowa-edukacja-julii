@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#198e88">
+  <title>Wiewiórka Julia • Myjemy ząbki</title>
+  <meta name="description" content="Edukacyjna gra dla dzieci: naucz się myć zęby razem z Wiewiórką Julią.">
+  <meta name="robots" content="index, follow">
+  <!-- Karta podglądu linku (WhatsApp, Messenger): adresy bezwzględne, bo podgląd generuje serwer komunikatora. -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ząbkowa edukacja Julii">
+  <meta property="og:description" content="Darmowa gra dla dzieci 3–6 lat: myjemy ząbki razem z Wiewiórką Julią. Bez instalacji, działa na telefonie.">
+  <meta property="og:image" content="https://adrianstrzeszewski.github.io/zabkowa-edukacja-julii/podglad.png">
+  <meta property="og:locale" content="pl_PL">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <svg id="forest" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="none"></svg>
+    <svg id="symbols" aria-hidden="true"></svg>
+    <section id="cover" aria-label="Wiewiórka Julia">
+      <svg id="hero" aria-hidden="true" viewBox="0 0 720 740"></svg>
+      <div id="brand">
+        <h1><svg id="logo" role="img" aria-label="Wiewiórka Julia" viewBox="0 0 660 350"></svg></h1>
+        <div id="tagline"><span></span>Myjemy ząbki!<span></span></div>
+      </div>
+      <button id="play" class="primary"><svg viewBox="0 0 56 60" aria-hidden="true"><use href="#playIcon"/></svg>Graj</button>
+    </section>
+    <section id="game" aria-label="Mycie ząbków" hidden>
+      <div id="trail" aria-label="Postęp rundy"></div>
+      <svg id="scene" viewBox="75 0 950 700" role="img" aria-label="Buzia Julii"></svg>
+    </section>
+    <section id="win" aria-label="Nagroda" hidden>
+      <svg id="winner" aria-hidden="true" viewBox="0 0 720 740"></svg>
+      <div id="prize">
+        <h2>Brawo!</h2>
+        <svg id="sticker" viewBox="0 0 300 260" role="img" aria-label="Naklejka w nagrodę"></svg>
+        <div class="actions">
+          <button class="round home" aria-label="Wróć do początku"><svg aria-hidden="true" viewBox="0 0 60 60"><use href="#homeIcon"/></svg></button>
+          <button class="round again" aria-label="Zagraj jeszcze raz"><svg aria-hidden="true" viewBox="0 0 60 60"><use href="#againIcon"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <button id="caption" aria-label="Powtórz instrukcję" hidden>
+      <svg viewBox="0 0 60 60" aria-hidden="true"><use href="#repeatIcon"/></svg>
+      <span aria-live="polite"></span>
+    </button>
+    <button id="album" class="round left" aria-label="Moje naklejki"><svg aria-hidden="true" viewBox="0 0 60 60"><use href="#starIcon"/></svg></button>
+    <button id="pause" class="round left" aria-label="Pauza" hidden><svg aria-hidden="true" viewBox="0 0 60 60"><use href="#pauseIcon"/></svg></button>
+    <button id="sound" class="round" aria-label="Wycisz dźwięk"><svg aria-hidden="true" viewBox="0 0 60 60"><use href="#soundIcon"/></svg></button>
+    <dialog id="panel" aria-labelledby="heading">
+      <h2 id="heading"></h2>
+      <div id="collection"></div>
+      <div class="actions">
+        <button class="round home" aria-label="Zakończ grę i wróć do początku"><svg aria-hidden="true" viewBox="0 0 60 60"><use href="#homeIcon"/></svg></button>
+        <button class="round resume" aria-label="Wróć do gry"><svg aria-hidden="true" viewBox="0 0 60 60"><use href="#playIcon"/></svg></button>
+        <button class="round close" aria-label="Zamknij"><svg aria-hidden="true" viewBox="0 0 60 60"><use href="#closeIcon"/></svg></button>
+      </div>
+    </dialog>
+    <noscript>Włącz JavaScript w przeglądarce, żeby zagrać.</noscript>
+  </main>
+  <script src="game.js"></script>
+  <script src="art.js"></script>
+  <script src="scene.js"></script>
+  <script src="sound.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
