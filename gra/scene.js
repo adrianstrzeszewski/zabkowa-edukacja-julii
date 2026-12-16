@@ -7,20 +7,61 @@ const Scene = (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const dark = '#542339', mint = 'url(#mint)', berry = 'url(#berry)', white = 'url(#white)';
   const shift = (x,y) => `translate(${x} ${y})`;
-  const toothScale = (t, direction=1) => `scale(.84 ${(1.06 - t.edge * .07) * direction})`;
+  // Julia ma na okładce parę wyraźnych jedynek. Te same dwa zęby są wyższe także w buzi,
+  // dzięki czemu uśmiech w grze należy do tej samej wiewiórki. Pozycje zębów się nie zmieniają.
+  const front = t => t.upper && t.edge === 0;
+  const toothScale = (t, direction=1) =>
+    `scale(${front(t) ? .9 : .84} ${(1.06 - t.edge * .07) * (front(t) ? 1.2 : 1) * direction})`;
   let tool, hint, targets, water, cursor, progress, previous, foam;
+
+  // Kamera to viewBox sceny. Przeglądarka sama przelicza dotyk na współrzędne gry,
+  // więc oddalenie i najazd nie zmieniają tego, gdzie dziecko trafia w zęby.
+  // Na początku każdego etapu z paska widać całą Julię, gdy mówi, co robimy,
+  // potem kamera najeżdża na buzię, żeby zęby były duże pod palec.
+  const CLOSE = [75, 0, 950, 700];
+  const WIDE = (() => { const s = .62, w = 950/s, h = 700/s; return [550-w/2, 730-h, w, h]; })();
+  // Przy powitaniu Julia przedstawia się dłużej, przy kolejnych etapach wystarczy chwila.
+  const WELCOME_HOLD = 3.5, INTRO_HOLD = 2.2, INTRO_ZOOM = .8;
+  const camera = {round: null, marker: -1, active: false, zoomAt: 0, view: ''};
+  const ease = t => t*t*(3-2*t);
+  function aim(round, point) {
+    let wide = 0;
+    if (camera.active) {
+      // Dotyk w trakcie przedstawienia od razu rusza najazd — dziecko nie czeka.
+      if (point && round.age < camera.zoomAt) camera.zoomAt = round.age;
+      const t = (round.age - camera.zoomAt) / INTRO_ZOOM;
+      wide = t <= 0 ? 1 : reduced.matches ? 0 : 1 - ease(Math.min(1, t));
+      if (t >= 1) camera.active = false;
+    }
+    const view = CLOSE.map((c,i) => +(c + (WIDE[i]-c)*wide).toFixed(1)).join(' ');
+    if (view !== camera.view) svg.setAttribute('viewBox', camera.view = view);
+  }
   const mouth = 'M550 268 C502 298 414 284 350 284 C247 284 172 293 172 370 C172 562 295 612 550 612 C805 612 928 562 928 370 C928 293 853 284 750 284 C686 284 598 298 550 268Z';
+  // Zbliżenie na tę samą Julię co na ekranie tytułowym. Rysy (oczy, nos, piegi)
+  // powiększam jednakowo w obu osiach i w tym samym rozstawie co na okładce,
+  // dlatego FEATURE skaluje wszystkie naraz. Rozciągać wolno tylko sierść i pyszczek,
+  // bo to plamy bez rozpoznawalnego kształtu — przy oczach widać każde spłaszczenie.
+  const FEATURE = 2.26, EYE_Y = 143, EYE_X = 79 * FEATURE;
+  // Głowa sięga poza kadr zbliżenia. Zwężam ją tylko w poziomie, żeby po oddaleniu
+  // kamery miała okrągły kształt z okładki, a nie lisi. Rysy twarzy zostają bez zmian.
+  const HEAD_WIDTH = .88;
   const face = `
-    ${use('ear',138,-44,2.1,-19)}
-    <g transform="translate(1100) scale(-1 1)">${use('ear',138,-44,2.1,-19)}</g>
-    ${path('M-34 235Q-26 -177 550 -177Q1126 -177 1134 235L1222 218Q1220 284 1174 319L1260 322Q1225 493 1051 556L1100 572Q957 708 550 708Q143 708 0 572L49 556Q-125 493 -160 322L-74 319Q-120 284 -122 218Z','url(#fur)','#9c391e',12)}
-    ${path('M550 212C363 140 270 363 -31 314L21 362L-108 351Q-56 493 114 543L64 575Q220 690 550 690Q880 690 1036 575L986 543Q1156 493 1208 351L1079 362L1131 314C830 363 737 140 550 212','url(#cream)')}
-    ${use('flower',139,62,1.94,-16)}
-    <g class="look" transform="translate(550 166) scale(2.68 1.95)">${use('eyePair')}</g>
-    ${use('freckles',168,257,1.98)+use('freckles',932,257,1.98)}
-    ${path('M550 248V271 M151 372Q158 352 179 351 M949 372Q942 352 921 351','none',dark,11)}
-    ${use('nose',550,212,2.2)}
-    ${path(mouth,'url(#inside)',dark,12)}
+    ${use('ear',185,-95,3,-7)}
+    <g transform="translate(1100) scale(-1 1)">${use('ear',185,-95,3,-7)}</g>
+    <g transform="translate(550 0) scale(${HEAD_WIDTH} 1) translate(-550 0)">
+      ${path('M-34 235Q-26 -205 550 -205Q1126 -205 1134 235L1222 218Q1220 284 1174 319L1260 322Q1225 493 1051 556L1100 572Q957 708 550 708Q143 708 0 572L49 556Q-125 493 -160 322L-74 319Q-120 284 -122 218Z','url(#fur)','#9c391e',20)}
+    </g>
+    ${path('M235 -84Q355 -176 536 -171Q734 -174 868 -79Q522 -158 235 -84','#ffca55')}
+    ${use('tuft',522,-150,2.8)}
+    <g transform="translate(550 0) scale(${HEAD_WIDTH} 1) translate(-550 0)">
+      ${path('M550 212C363 140 270 363 -31 314L21 362L-108 351Q-56 493 114 543L64 575Q220 690 550 690Q880 690 1036 575L986 543Q1156 493 1208 351L1079 362L1131 314C830 363 737 140 550 212','url(#cream)')}
+    </g>
+    ${use('flower',180,28,2.45,-16)}
+    ${use('eyeLeft',550-EYE_X,EYE_Y,FEATURE) + use('eyeRight',550+EYE_X,EYE_Y,FEATURE)}
+    ${use('freckles',158,228,2.4)+use('freckles',942,228,2.4)}
+    ${path('M550 243V268 M151 372Q158 352 179 351 M949 372Q942 352 921 351','none',dark,14)}
+    ${use('nose',550,214,FEATURE)}
+    ${path(mouth,'url(#inside)',dark,20)}
   `;
 
   function definitions() {
@@ -62,7 +103,7 @@ const Scene = (() => {
     const ridge = inner ? path('M-33 20Q-6 28 0 6Q6 28 33 20Q0 54 -33 20','#a6d8ed')
       + path('M-22 8Q-4 12 0 -14Q4 12 22 8','none','#c0e8ed',5) : '';
     return `<g transform="${shift(t.x,t.y)} ${toothScale(t,t.upper?1:-1)}">
-      ${path(d,muted?'#c9dce6':'url(#enamel)',active?'#ffcd32':'#733852',active?6:3)}
+      ${path(d,muted?'#eaf4f7':'url(#enamel)',active?'#ffcd32':'#733852',active?6:3)}
       ${path('M-24 -7Q-24 -39 -12 -40','none','#ffffffc9',9)}
       ${ridge}
     </g>`;
@@ -147,6 +188,9 @@ const Scene = (() => {
   }
 
   const drainY = 545;
+  // Przy wypluwaniu kamera się cofa, więc dziecko widzi całą Julię: uszy, czub i kwiatek.
+  // Skalę liczę wokół środka buzi, dlatego piana zostaje tam, gdzie gra sprawdza dotknięcie.
+  const SPIT = .44;
   function basin() {
     return `<g transform="${shift(JuliaGame.foam.x,drainY-6)}">
       ${path('M-264 0Q-245 99 -115 99H115Q245 99 264 0Z',white,'#185472',9)}
@@ -181,7 +225,7 @@ const Scene = (() => {
     const brushIcon = `<g transform="scale(${round.inner?-1:1} 1)">${use('toothBrush')}</g>`;
     const julia = face + smile(round);
     put('scene', `${definitions()}
-      ${phase==='spit' ? '<g transform="translate(110 20) scale(.8)">'+julia+'</g>'+basin() : julia}
+      ${phase==='spit' ? `<g transform="${shift(550-550*SPIT, JuliaGame.foam.y-3-440*SPIT)} scale(${SPIT})">${julia}</g>${basin()}` : julia}
       ${phase==='paste'?pasteTube():phase==='rinse'?glass():''}
       <g id="hint">${guide}</g>
       <g id="sweepArrow">${path('M0 -39V37M-18 17L0 37L18 17','none','#0e354e',12)}
@@ -194,8 +238,10 @@ const Scene = (() => {
       <g id="cursor">${use('hand',13,32,.78)}</g>
       <g id="effects"></g>`);
     const gaze = round.targets[Math.floor(round.targets.length/2)];
-    const look = Math.round((gaze.x-550)/37);
-    svg.setAttribute('style','--look-x:'+look+'px;--look-y:4px');
+    // Źrenice wodzą za czyszczonym miejscem: przesunięcie podaję w jednostkach oka,
+    // więc dzielnik odpowiada skali rysów twarzy.
+    const look = Math.round((gaze.x-550)/29);
+    svg.setAttribute('style','--look-x:'+look+'px;--look-y:6px');
     trail(round);
     targets = Array.from(svg.querySelectorAll('.dirt'));
     water = document.getElementById('fill');
@@ -204,6 +250,13 @@ const Scene = (() => {
     cursor = document.getElementById('cursor');
     foam = document.getElementById('foam');
     previous = [];
+    // Nowa runda albo nowy etap z paska: zaczynamy od całej Julii. Przy wypluwaniu
+    // Julia jest już pokazana w całości, a zmiana strony zęba nie jest nowym etapem.
+    const fresh = camera.round !== round || camera.marker !== round.marker;
+    camera.round = round;
+    camera.marker = round.marker;
+    camera.active = fresh && phase !== 'spit';
+    camera.zoomAt = round.age + (round.index === 0 ? WELCOME_HOLD : INTRO_HOLD);
     frame(round,null);
   }
 
@@ -212,6 +265,7 @@ const Scene = (() => {
   }
 
   function frame(round, point, transition=0) {
+    aim(round, point);
     const {phase, guide, pending, sweep} = round;
     const time = reduced.matches ? 0 : round.age;
     const wave = document.getElementById('wave');

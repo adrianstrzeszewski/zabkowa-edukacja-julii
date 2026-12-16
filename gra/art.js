@@ -16,6 +16,17 @@ const Art = (() => {
   const yellow = 'url(#gold)', red = 'url(#berry)', teal = 'url(#mint)';
   const fur = 'url(#fur)', cream = 'url(#cream)', ink = '#592534';
   function symbols() {
+    // Jedno oko rysuję raz. Okładka składa z dwóch kopii parę w swoim rozstawie,
+    // a zbliżenie buzi ustawia je szerzej — obie sceny pokazują te same oczy.
+    const eye = s => `
+          <g class="blink">
+          ${oval(0,1,42,52,'#a44223')+oval(0,4,41,50,'#fffefa')}
+          ${path(s===-1?'M-41 -11 Q-51 -12 -56 -24 M-38 -23 Q-46 -25 -48 -37':'M41 -11 Q51 -12 56 -24 M38 -23 Q46 -25 48 -37','none',ink,6)}
+          <g class="gaze">
+          ${oval(-s*4,2,34,45,'#301932')+oval(-s*4,4,30,40,'url(#eye)')+oval(-s*4,-2,26,34,'#26172b')}
+          ${oval(-s*4-10,-18,12,14,'white')+oval(-s*4+10,9,6.5,7,'white')+oval(-s*4-6,32,8,3,'#ffb456')}
+          </g></g>
+          ${path('M-21 -69 Q-6 -86 13 -75','none','#9e361c',9)}`;
     put('symbols',`<defs>
       ${paint('gold',['#fff797','#ffda32','#ff9820'])}
       ${paint('berry',['#ff92ab','#ff5477','#dc2458'])}
@@ -63,18 +74,9 @@ const Art = (() => {
       ${path('M51 7L52 26L33 23','currentColor','currentColor',6)}</g>
       <g id="repeatIcon">${path('M6 22H16L29 11V49L16 38H6Z','currentColor','currentColor',4)}
       ${path('M38 23Q44 30 38 37 M45 16 Q58 30 45 44','none','currentColor',5)}</g>
-      <g id="eyePair">
-        ${[-1,1].map(s=>`<g transform="translate(${s*79} 0)">
-          <g class="blink">
-          ${oval(0,1,42,52,'#a44223')+oval(0,4,41,50,'#fffefa')}
-          ${path(s===-1?'M-41 -11 Q-51 -12 -56 -24 M-38 -23 Q-46 -25 -48 -37':'M41 -11 Q51 -12 56 -24 M38 -23 Q46 -25 48 -37','none',ink,6)}
-          <g class="gaze">
-          ${oval(-s*4,2,34,45,'#301932')+oval(-s*4,4,30,40,'url(#eye)')+oval(-s*4,-2,26,34,'#26172b')}
-          ${oval(-s*4-10,-18,12,14,'white')+oval(-s*4+10,9,6.5,7,'white')+oval(-s*4-6,32,8,3,'#ffb456')}
-          </g></g>
-          ${path('M-21 -69 Q-6 -86 13 -75','none','#9e361c',9)}
-        </g>`).join('')}
-      </g>
+      <g id="eyeLeft">${eye(-1)}</g>
+      <g id="eyeRight">${eye(1)}</g>
+      <g id="eyePair">${[-1,1].map(s=>`<g transform="translate(${s*79} 0)">${eye(s)}</g>`).join('')}</g>
       <g id="nose">
         ${path('M-33 -5 C-35 -31 35 -31 33 -5Q31 12 8 20Q0 23 -8 20Q-31 12 -33 -5','url(#noseColor)','#572632',3)}
         ${oval(-10,-12,11,5,'#f28a78')}
